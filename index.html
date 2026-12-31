@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Retirement stress test</title>
+<meta name="claude:search" content="A retirement plan stress test. You set savings, spending, stock mix and advisory fee, and it runs 2,000 simulated futures drawn from US stock and Treasury bond returns since 1928. It shows the share of futures where the money lasts, a fan chart of balances and what the fee costs. Also called a Monte Carlo retirement calculator. Cobalt and white, laid out like a datasheet.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0d14,#eef1fb);--zone:light-dark(#eef2ff,#141a30);--co:light-dark(#1240e0,#8ea6ff);--rule:light-dark(#c3cdf2,#2f3a63);--mut:light-dark(#4a5168,#aab3d0);--bad:light-dark(#b3261e,#ff9c92)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,output{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.08;margin:0}
+.w{max-width:1200px;margin:auto;padding-inline:max(16px,3vw)}
+h2{font-size:26px}p{max-width:68ch}
+:focus-visible{outline:3px solid var(--co);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.strip{background:#1240e0;color:#fff;padding-block:20px}
+.strip .w{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:baseline}
+h1{font-size:clamp(28px,4vw,40px)}
+.strip p{margin:0}
+.app>.ctl{order:2}@media(min-width:860px){.app>.ctl{order:0}}
+.app{display:grid;grid-template-columns:minmax(0,1fr);gap:26px;padding-block:26px}
+@media(min-width:860px){.app{grid-template-columns:320px minmax(0,1fr);gap:40px}}
+.ctl{background:var(--zone);padding:18px;display:grid;gap:12px;align-content:start}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:0 10px;font-weight:600;font-size:15px}
+.ctl output{font-size:17px;color:var(--co)}
+input[type=range]{grid-column:1/-1;width:100%;height:36px;margin:0;accent-color:var(--co)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{min-height:44px;padding:0 14px;border:1px solid var(--co);background:none;color:var(--co);font:600 15px Inter,sans-serif;cursor:pointer}
+.big{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+.big output{font-size:clamp(64px,11vw,112px);color:var(--co);letter-spacing:-.03em}
+.big span{font-size:19px;max-width:30ch}
+#fan{display:block;width:100%;height:320px;margin-top:10px}
+#fan text{fill:var(--mut);font:13px Inter,sans-serif}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:1px;background:var(--rule);border-block:1px solid var(--rule);margin-top:14px}
+.facts div{background:var(--bg);padding:14px 12px}
+.facts output{display:block;font-size:26px}
+.facts span{font-size:14px;color:var(--mut)}
+</style>
+<div class="strip"><div class="w"><h1>Retirement stress test</h1><p>Will the money last? 2,000 futures built from real market years, 1928 to 2025.</p></div></div>
+<div class="w app">
+ <form class="ctl" id="ctl" onsubmit="return false" aria-label="Plan">
+  <div class="btns" id="pre"></div>
+  <div id="rows" style="display:grid;gap:10px"></div>
+ </form>
+ <div>
+  <div class="big"><output id="ok"></output><span id="oks"></span></div>
+  <svg id="fan" role="img" aria-label="Range of balances by age"></svg>
+  <div class="facts"><div><output id="med"></output><span>middle outcome at the end</span></div><div><output id="low"></output><span>bad-luck outcome (1 in 10 do worse)</span></div><div><output id="cost"></output><span id="fees"></span></div></div>
+  <p style="font-size:14px;color:var(--mut)">The line is the middle future. Half of all futures fall in the dark band, 8 in 10 in the light one. All amounts are in today's dollars. The starting numbers are an example, not a real client.</p>
+ </div>
+</div>
+<style>
+.mix{background:var(--zone);padding-block:34px}
+.bar{display:grid;grid-template-columns:104px minmax(0,1fr) 52px;gap:12px;align-items:center;margin-block:9px}
+.bar i{display:block;height:26px;background:var(--co)}
+.bar b{text-align:right}
+.how{padding-block:34px 60px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:26px 56px}
+.how li{margin-bottom:8px}.how ul{padding-left:20px;margin-block:12px}
+</style>
+<section class="mix"><div class="w"><h2 id="mixh">Same plan, different stock mix</h2><div id="bars" style="margin-top:16px"></div></div></section>
+<section class="w how">
+ <div><h2>How it works</h2><ul>
+  <li>Each future is stitched from random five-year blocks of real history, so crashes and recoveries stay together.</li>
+  <li>Stocks are the S&P 500 with dividends. Bonds are 10-year US Treasuries.</li>
+  <li>The mix is reset once a year, and the fee comes out at year end.</li>
+  <li>Savings and spending rise with the inflation rate you set.</li></ul></div>
+ <div><h2>What it leaves out</h2><ul>
+  <li>Taxes, Social Security and changes in spending after a bad year.</li>
+  <li>Real inflation moves around. Here it's one steady rate, which makes the 1970s look easier than they were.</li>
+  <li>It only knows US history. The future can be worse than anything in it.</li>
+  <li>It's a student project, not financial advice.</li></ul>
+  <p>Data: <a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html" style="color:var(--co)">Aswath Damodaran, NYU Stern</a>, updated January 5, 2026.</p></div>
+</section>
+<script src="model.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),F={
+ age:['Age now',20,75,1,45],ret:['Retirement age',45,80,1,65],end:['Plan to age',75,100,1,92],
+ bal:['Saved so far',0,3e6,1e4,4e5],add:['Added each year',0,1e5,1e3,2e4],spend:['Spent each year, retired',1e4,2.5e5,1e3,6e4],
+ stock:['In stocks',0,100,5,60],fee:['Yearly fee',0,2,.05,1],inf:['Inflation',0,6,.1,3]},
+P={Example:{},'No fee':{fee:0},'Retire at 60':{ret:60},'All stocks':{stock:100}},
+usd=n=>n<500?'$0':n>=1e6?'$'+(n/1e6).toFixed(n>=1e7?1:2)+'M':'$'+Math.round(n/1e3)+'K',
+fmt=(k,v)=>/bal|add|spend/.test(k)?'$'+Number(v).toLocaleString('en-US'):/stock|fee|inf/.test(k)?+v+'%':v;
+$('rows').innerHTML=Object.entries(F).map(([k,[n,a,b,s,v]])=>`<label for="${k}">${n}<output id="o-${k}"></output><input type="range" id="${k}" min="${a}" max="${b}" step="${s}" value="${v}"></label>`).join('');
+$('pre').innerHTML=Object.keys(P).map((n,i)=>`<button type="button" id="p${i}">${n}</button>`).join('');
+let last;
+const read=()=>{const v={};for(const k in F)v[k]=+$(k).value;
+ if(v.ret<v.age){v.ret=v.age}if(v.end<=v.ret)v.end=v.ret+1;
+ return v},
+plan=v=>({start:v.bal,save:v.add,spend:v.spend,saveYears:v.ret-v.age,spendYears:v.end-v.ret,stock:v.stock/100,fee:v.fee/100,inflation:v.inf/100});
+const draw=()=>{if(!last)return;const {v,r}=last,s=$('fan'),W=s.clientWidth,H=320,L=54,B=26,T=14,n=r.bands[0].length-1;
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const top=Math.max(...r.bands[3],1)*1.35,x=i=>L+(W-L-10)*i/n,y=q=>T+(H-T-B)*(1-Math.min(q,top)/top),
+ area=(a,b,o)=>`<path fill="var(--co)" opacity="${o}" d="M${a.map((q,i)=>x(i)+' '+y(q)).join('L')}L${b.map((q,i)=>x(i)+' '+y(q)).reverse().join('L')}Z"/>`;
+ let h='';for(let i=0;i<=3;i++){const q=top/1.35*i/3;h+=`<line x1="${L}" x2="${W-10}" y1="${y(q)}" y2="${y(q)}" stroke="var(--rule)"/><text x="0" y="${y(q)+4}">${usd(q)}</text>`}
+ h+=area(r.bands[0],r.bands[4],.16)+area(r.bands[1],r.bands[3],.3)+`<path d="M${r.bands[2].map((q,i)=>x(i)+' '+y(q)).join('L')}" fill="none" stroke="var(--co)" stroke-width="3"/>`;
+ const rx=x(v.ret-v.age);h+=`<line x1="${rx}" x2="${rx}" y1="${T}" y2="${H-B}" stroke="var(--ink)" stroke-dasharray="4 4"/><text x="${rx+(rx>W*.7?-6:6)}" y="${T+10}" text-anchor="${rx>W*.7?'end':'start'}" style="fill:var(--ink)">Retires at ${v.ret}</text>`;
+ h+=`<text x="${L}" y="${H-6}">Age ${v.age}</text><text x="${W-10}" y="${H-6}" text-anchor="end">${v.end}</text>`;
+ s.innerHTML=h};
+const run=()=>{const v=read();for(const k in F){$('o-'+k).textContent=fmt(k,v[k])}
+ const p=plan(v),r=simulate(p),z=simulate({...p,fee:0});last={v,r};
+ $('ok').textContent=Math.round(r.success*100)+'%';$('ok').style.color=r.success<.7?'var(--bad)':'';
+ $('oks').textContent=`of futures still have money at ${v.end}`;
+ $('med').textContent=usd(r.end[2]);$('low').textContent=usd(r.end[0]);
+ $('cost').textContent=usd(Math.max(0,z.end[2]-r.end[2]));$('fees').textContent=`cost of the ${v.fee}% fee by ${v.end}, middle outcome`;
+ $('bars').innerHTML=[0,20,40,60,80,100].map(s=>{const q=Math.round(simulate({...p,stock:s/100}).success*100);return `<div class="bar"><span>${s}% stocks</span><span><i style="width:${Math.max(q,.5)}%"></i></span><b>${q}%</b></div>`}).join('');
+ draw()};
+$('ctl').addEventListener('input',run);
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const k in F)$(k).value=P[b.textContent][k]??F[k][4];run()});
+const ro=new ResizeObserver(draw);ro.observe($('fan'));
+const start=d=>{if(d)for(const k in d)if($(k))$(k).value=d[k];run()};
+window.claude?.hot?.snapshot(()=>Object.fromEntries(Object.keys(F).map(k=>[k,$(k).value])));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body></html>
